@@ -31,12 +31,22 @@
 
 package no.nordicsemi.android.log;
 
-import android.app.Activity;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.net.Uri;
+
 import androidx.annotation.NonNull;
 
+import no.nordicsemi.android.log.localprovider.LocalLogContentProvider;
+
+/**
+ * A base type for log session.
+ * <p>
+ * The log session may be either {@link LocalLogSession} or {@link LogSession} depending on whether
+ * the nRF Logger application is installed on the device.
+ * <p>
+ * Local log session requires {@link LocalLogContentProvider} to be declared in the application manifest.
+ */
 @SuppressWarnings("unused")
 public interface ILogSession {
 
@@ -49,9 +59,8 @@ public interface ILogSession {
 	Context getContext();
 
 	/**
-	 * Returns the session {@link Uri}. The Uri may be saved in
-	 * {@link Activity#onSaveInstanceState(android.os.Bundle)} to recreate the session using
-	 * {@link Logger#openSession(Context, Uri)} when orientation change.
+	 * Returns the session {@link Uri}. The Uri may be saved in a saved state
+	 * to recreate the session using {@link Logger#openSession(Context, Uri)} when orientation change.
 	 * Use this Uri also to open the log session in the nRF Logger.
 	 *
 	 * <pre>

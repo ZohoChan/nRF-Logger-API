@@ -35,15 +35,21 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.net.Uri;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
 import android.util.Log;
 
 import no.nordicsemi.android.log.localprovider.LocalLogContentProvider;
 
 /**
+ * A log session on the local content provider.
+ * <p>
  * If the nRF Logger application is not installed on the phone/tablet application may still use
- * the logger functionality with it's own provider. LocalLogSession is a limited version of
- * {@link LogSession}, it does not keep the application data.
+ * the logger functionality with its own provider. <code>LocalLogSession</code> offers a limited
+ * set of features comparing to {@link LogSession}, it does not keep the application data.
  * The local provider does not allow to mark sessions or add descriptions.
+ * <p>
+ * This requires {@link LocalLogContentProvider} to be declared in the application manifest.
  */
 @SuppressWarnings("unused")
 public class LocalLogSession implements ILogSession {
@@ -61,13 +67,13 @@ public class LocalLogSession implements ILogSession {
 	 * @param key
 	 *            the session key, which is used to group sessions
 	 * @param name
-	 *            the human readable session name
+	 *            the human-readable session name
 	 * @return the {@link LogContract} that can be used to append log entries or <code>null</code>
 	 * if MCP is not installed. The <code>null</code> value can be next passed to logging methods
 	 */
 	public static LocalLogSession newSession(@NonNull final Context context,
 											 @NonNull final Uri authority,
-											 @NonNull final String key, @NonNull final String name) {
+											 @NonNull final String key, @Nullable final String name) {
 		final Uri uri = authority.buildUpon()
 				.appendEncodedPath(LogContract.Session.SESSION_CONTENT_DIRECTORY)
 				.appendEncodedPath(LogContract.Session.KEY_CONTENT_DIRECTORY)

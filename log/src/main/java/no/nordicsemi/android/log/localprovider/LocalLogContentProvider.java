@@ -55,12 +55,16 @@ import no.nordicsemi.android.log.LogContract;
 import no.nordicsemi.android.log.localprovider.LocalLogDatabaseHelper.Tables;
 
 /**
- * If the nRF Logger application is not installed an app may use the LocalLogContentProvider to
- * show log entries locally, in the application. This provider is a limited version of the one
+ * The local log content provider.
+ * <p>
+ * If the nRF Logger application is not installed an app may use the {@link LocalLogContentProvider}
+ * to show log entries locally, in the application. This provider is a limited version of the one
  * in nRF Logger. It does not support different applications, marking log sessions with a star
- * of a flag nor giving them description. nRF Connect makes use of this provider if nRF Logger
- * is not installed. The log sessions are stored until user closes the connection to the device
- * and removed afterwards, but you may keep them and make your own log viewer in the application.
+ * of a flag nor giving them description. The log sessions are stored until user closes the connection
+ * to the device and removed, but you may keep them and make your own log viewer in the
+ * application.
+ * <p>
+ * nRF Connect makes use of this provider if nRF Logger is not installed.
  * <p>
  * Remember to add the {@code <provider>} tag to the <i>AndroidManifest.xml</i> file giving the
  * same authority as you will return in the derived class.
@@ -152,7 +156,7 @@ public abstract class LocalLogContentProvider extends ContentProvider {
 	 */
 	private String mSerializeDbTag;
 
-	protected LocalLogDatabaseHelper getDatabaseHelper(final Context context) {
+	/*package*/LocalLogDatabaseHelper getDatabaseHelper(final Context context) {
 		return LocalLogDatabaseHelper.getInstance(context);
 	}
 
@@ -320,7 +324,7 @@ public abstract class LocalLogContentProvider extends ContentProvider {
 				if (++opCount >= BULK_INSERTS_PER_YIELD_POINT) {
 					opCount = 0;
 					try {
-						yield(transaction);
+						yieldTransaction(transaction);
 					} catch (RuntimeException re) {
 						transaction.markYieldFailed();
 						throw re;
@@ -358,7 +362,7 @@ public abstract class LocalLogContentProvider extends ContentProvider {
 				if (i > 0 && operation.isYieldAllowed()) {
 					opCount = 0;
 					try {
-						if (yield(transaction)) {
+						if (yieldTransaction(transaction)) {
 							ypCount++;
 						}
 					} catch (RuntimeException re) {
@@ -579,14 +583,14 @@ public abstract class LocalLogContentProvider extends ContentProvider {
 				transaction.finish(callerIsBatch);
 			} finally {
 				// No matter what, make sure we clear out the thread-local transaction reference.
-				mTransactionHolder.set(null);
+                mTransactionHolder.remove();
 			}
 		}
 	}
 
-	protected boolean yield(LogTransaction transaction) {
+	private boolean yieldTransaction(LogTransaction transaction) {
 		// Now proceed with the DB yield.
-		SQLiteDatabase db = transaction.getDbForTag(DB_TAG);
+		final SQLiteDatabase db = transaction.getDbForTag(DB_TAG);
 		return db != null && db.yieldIfContendedSafely(SLEEP_AFTER_YIELD_DELAY);
 	}
 

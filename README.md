@@ -1,26 +1,30 @@
 # nRF Logger Library
 
-[ ![Download](https://api.bintray.com/packages/nordic/android/no.nordicsemi.android%3Alog/images/download.svg) ](https://bintray.com/nordic/android/no.nordicsemi.android%3Alog/_latestVersion)
+[ ![Maven Central Version](https://img.shields.io/maven-central/v/no.nordicsemi.android/log)](https://central.sonatype.com/artifact/no.nordicsemi.android/log)
 
 The library allows to easily create custom log entries from your application in the 
 [nRF Logger](https://play.google.com/store/apps/details?id=no.nordicsemi.android.log). 
 It is being used by nRF Connect and nRF Toolbox, that are available on Google Play.
 The logger may be used for debugging purposes, as LogCat is not always available.
 
-nRF Logger is available for Android 4.2.* and newer.
+nRF Logger is available for Android 4.1 (API 16) and newer.
+
+## Documentation
+
+API documentation is located [here](https://nordicsemi.github.io/nRF-Logger-API/html/index.html).
 
 ### Usage
-The nRF Logger API library is available on JCenter and Maven Central repositories. 
-For Android Studio, add the following dependency to your component's *gradle.build* file:
+The nRF Logger API library is available on Maven Central repositories. 
+For Android Studio, add the following dependency to your component's *build.gradle.kts* file:
 
-```Groovy
-implementation 'no.nordicsemi.android:log:2.3.0'
+```kotlin
+implementation("no.nordicsemi.android:log:<version>")
 ```
 
-For easy integration with [Timber (4.7.1)](https://github.com/JakeWharton/timber), use this instead:
+For easy integration with [Timber (5.0.1)](https://github.com/JakeWharton/timber), use this instead:
 
-```Groovy
-implementation 'no.nordicsemi.android:log-timber:2.3.0'
+```kotlin
+implementation("no.nordicsemi.android:log-timber:<version>")
 ```
 
 If your project is NOT migrated to AndroidX, use version 2.2.0.
@@ -39,7 +43,7 @@ APPLICATION level added in version 2.0 of the library.
 
 ### Timber integration
 After importing log-timber dependency, plant the 
-[nRFLoggerTree](https://github.com/NordicSemiconductor/nRF-Logger-API/blob/master/log-timber/src/main/java/no/nordicsemi/android/log/timber/nRFLoggerTree.java), 
+[nRFLoggerTree](https://github.com/nordicsemi/nRF-Logger-API/blob/main/log-timber/src/main/java/no/nordicsemi/android/log/timber/nRFLoggerTree.java), 
 as described on [Timber](https://github.com/JakeWharton/timber) website.
 
 #### Important
@@ -50,7 +54,8 @@ as described on [Timber](https://github.com/JakeWharton/timber) website.
 3. Using Timber's (e.g. `Timber.i(...)`) API it is not possible to log on APPLICATION level.
 4. Logs logged with `Log.VERBOSE` priority will get VERBOSE log level, so will be upgraded.
 5. Logs logged with `Log.DEBUG` priority will get DEBUG level, so will be downgraded.
-6. Tags will be added before the message: `[TAG] message`.
+6. Tags will be added before the message: `[TAG] message`. Use `tree.setLoggingTagsEnabled(false)`
+   to disable this feature (since 2.5).
 
 ### Example
 The example project may be found in samples folder. It contains a simple application that shows 
@@ -103,7 +108,7 @@ if the nRF Logger application is not installed. Local log database is a limited 
 in nRF Logger. It does not support multiple applications as the new provider is designed to work only 
 in one application. Also marking session with a flag/star or adding a description is not supported.
 
-To use the LocalLogContentProvider you must extend extend this class in you project and add its 
+To use the LocalLogContentProvider you must extend this class in you project and add its 
 definition to the *AndroidManifest.xml* file:
 ```xml
 <provider
@@ -112,7 +117,7 @@ definition to the *AndroidManifest.xml* file:
     android:exported="true" />
 ```        
 If you want to use the local logger in threads that are owned by other applications, e.g. by Bluetooth 
-scanner callbacks, you must set the **exported** attribute to *true*. Otherwise the Bluetooth application 
+scanner callbacks, you must set the **exported** attribute to *true*. Otherwise, the Bluetooth application 
 will not have the permission to add log events. You may also use **Handler** object to log in 
 UI thread of your application.
 
